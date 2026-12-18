@@ -123,6 +123,24 @@ class ConformanceTest {
         BINDINGS.put("tasks.decideApproval", (r, i) -> r.tasks().decideApproval(i.get("taskId").asText(), i.get("approvalId").asText(), as(i.get("body"), Errand.ApprovalDecision.class)));
         BINDINGS.put("tasks.skipStage", (r, i) -> r.tasks().skipStage(i.get("taskId").asText(), i.get("stageIndex").asInt()));
         BINDINGS.put("tasks.viewFile", (r, i) -> r.tasks().viewFile(i.get("taskId").asText(), i.get("fileUrl").asText()));
+        BINDINGS.put("account.get", (r, i) -> r.account().get());
+        BINDINGS.put("account.updateBranding", (r, i) -> r.account().updateBranding(as(i.get("body"), Account.UpdateBrandingRequest.class)));
+        BINDINGS.put("account.createLogoUpload", (r, i) -> r.account().createLogoUpload(as(i.get("body"), Account.CreateLogoUploadRequest.class)));
+        BINDINGS.put("wallet.get", (r, i) -> r.wallet().get());
+        BINDINGS.put("wallet.createTopup", (r, i) -> r.wallet().createTopup(as(i.get("body"), Wallet.CreateTopupRequest.class), textOrNull(i.get("idempotencyKey"))));
+        BINDINGS.put("wallet.getTopup", (r, i) -> r.wallet().getTopup(i.get("topupId").asText()));
+        BINDINGS.put("wallet.listTransactions", (r, i) -> r.wallet().listTransactions(walletParams(i.path("query"))));
+        BINDINGS.put("wallet.listAllTransactions", (r, i) -> {
+            List<String> ids = new ArrayList<>();
+            for (Wallet.Transaction tx : r.wallet().listAllTransactions(walletParams(i.path("query")))) ids.add(tx.id());
+            return ids;
+        });
+        BINDINGS.put("apiKey.revoke", (r, i) -> r.apiKey().revoke());
+    }
+
+    private static Wallet.ListParams walletParams(JsonNode q) {
+        return new Wallet.ListParams(intOrNull(q.get("limit")), textOrNull(q.get("order")), textOrNull(q.get("cursor")),
+                textOrNull(q.get("type")), textOrNull(q.get("taskId")));
     }
 
     private static Events.ListParams eventParams(JsonNode q) {

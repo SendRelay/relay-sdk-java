@@ -36,7 +36,7 @@ import java.util.stream.Collectors;
  */
 public final class Relay {
     /** The published SDK version. Kept in sync with gradle.properties by scripts/check-sdk-versions.mjs. */
-    public static final String VERSION = "1.15.0";
+    public static final String VERSION = "1.17.0";
 
     public static final String DEFAULT_BASE_URL = "https://api.sendrelay.com.ng";
     public static final String DEFAULT_API_VERSION = "v1";
@@ -66,6 +66,9 @@ public final class Relay {
     private final Events events = new Events(this);
     private final Claims claims = new Claims(this);
     private final Errands errands = new Errands(this);
+    private final Account account = new Account(this);
+    private final Wallet wallet = new Wallet(this);
+    private final ApiKey keyResource = new ApiKey(this);
 
     private Relay(Builder b) {
         this.apiKey = b.apiKey;
@@ -112,6 +115,21 @@ public final class Relay {
     /** The errand price list and limits. Build errand stages with {@link Errand}. */
     public Errands errands() {
         return errands;
+    }
+
+    /** The key's account: its verification, and the tracking-page branding an app can edit. */
+    public Account account() {
+        return account;
+    }
+
+    /** The account's wallet balance and history. */
+    public Wallet wallet() {
+        return wallet;
+    }
+
+    /** The key making the call. */
+    public ApiKey apiKey() {
+        return keyResource;
     }
 
     /** {@code "live"} for a live key, {@code "test"} for a test key. */
