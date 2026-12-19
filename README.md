@@ -2,6 +2,8 @@
 
 The official server SDK for [SendRelay](https://sendrelay.com.ng), the delivery API, for Java and Kotlin. Quote and create deliveries, read them back with the rider's live ETA, manage webhooks, and mint tracking tokens for your apps.
 
+Using a coding agent? Point it at the [integration guide](https://docs.sendrelay.com.ng/agents/integrate.md).
+
 ```kotlin
 // build.gradle.kts
 implementation("ng.com.sendrelay:relay-java:1.17.0")
