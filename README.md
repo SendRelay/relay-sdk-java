@@ -6,7 +6,7 @@ Using a coding agent? Point it at the [integration guide](https://docs.sendrelay
 
 ```kotlin
 // build.gradle.kts
-implementation("ng.com.sendrelay:relay-java:1.17.0")
+implementation("ng.com.sendrelay:relay-java:1.18.0")
 ```
 
 Java 17 or newer. Depends on Jackson. For apps (Android), use `ng.com.sendrelay:relay-android` instead.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.0 — 2026-12-22
+
+- `Webhooks.verifySignature` answers `Missing webhook secret` for a missing, empty, blank or `whsec_`-only secret. Earlier versions already refused an empty one, as `Invalid webhook secret`, and threw on null. Check that your secret is set wherever your webhook handler runs.
+- `TrackingLinkRequest` gains `withOrderReference`, `withRecipientName` and `withDisplayName`, which personalise the page, and an empty constructor. `TrackingLinkResponse` returns them. The older constructors keep working.
+
 ## 1.17.0 — 2026-12-17
 
 - Individual accounts: people who signed up as "Just me" from a first-party app such as SendGo. `relay.account().get()` returns `kind` (`BUSINESS` or `INDIVIDUAL`; missing from older servers, read it as `BUSINESS`), `limits` (an individual's wallet cap, daily spend and daily deliveries, with today's use, in kobo; null for businesses) and `verification.individual` (where their `phone` and `identity` steps stand). New records `Account.Limits`, `Account.LimitsToday` and `Account.IndividualVerification`.

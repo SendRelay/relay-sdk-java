@@ -52,9 +52,15 @@ public final class Webhooks {
 
     /**
      * Check that a delivery came from SendRelay and wasn't changed on the way. Pass the raw request body
-     * exactly as received, the {@code X-Relay-Signature} header and the {@code whsec_} secret.
+     * exactly as received, the {@code X-Relay-Signature} header and the {@code whsec_} secret. A missing,
+     * blank or {@code whsec_}-only secret is never valid.
      */
     public static Verification verifySignature(String payload, String signatureHeader, String secret, Duration tolerance) {
+        // The key is everything after `whsec_` (mode prefix included), base64url-decoded. Anyone can sign
+        // with an empty key, so a secret without one must never verify anything.
+        String keyText = (secret == null ? "" : secret).replaceFirst("whsec_", "").replaceAll("=+$", "");
+        if (keyText.isBlank()) return Verification.failed("Missing webhook secret");
+
         String timestampPart = null;
         String signature = null;
         for (String part : (signatureHeader == null ? "" : signatureHeader).split(",")) {
@@ -73,8 +79,7 @@ public final class Webhooks {
         if (age > tolerance.getSeconds()) return Verification.failed("Timestamp outside tolerance window");
 
         try {
-            // The key is everything after `whsec_` (mode prefix included), base64url-decoded.
-            byte[] key = Base64.getUrlDecoder().decode(secret.replaceFirst("whsec_", "").replaceAll("=+$", ""));
+            byte[] key = Base64.getUrlDecoder().decode(keyText);
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(key, "HmacSHA256"));
             String expected = HexFormat.of().formatHex(mac.doFinal((timestamp + "." + payload).getBytes(StandardCharsets.UTF_8)));

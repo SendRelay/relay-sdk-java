@@ -78,11 +78,11 @@ public final class Tasks {
         return relay.patch("/sdk/tasks/" + Relay.pathId("taskId", taskId), request, UpdateResponse.class);
     }
 
-    /** A hosted tracking page to send your customer; {@code request} may be null, or limit it to one DROPOFF. */
+    /** A hosted tracking page to send your customer; {@code request} may be null, limit it to one DROPOFF, or personalise it. */
     public TrackingLinkResponse trackingLink(String taskId, TrackingLinkRequest request) {
         return relay.post(
                 "/sdk/tasks/" + Relay.pathId("taskId", taskId) + "/tracking-link",
-                request == null ? new TrackingLinkRequest(null) : request,
+                request == null ? new TrackingLinkRequest() : request,
                 null,
                 TrackingLinkResponse.class);
     }
@@ -879,14 +879,48 @@ public final class Tasks {
 
     public record UpdateResponse(Task task) {}
 
-    /** {@code canAnswer} (errands): the page may answer the rider's questions that fit inside the held maximum. */
-    public record TrackingLinkRequest(Integer stageIndex, Boolean canAnswer) {
+    /**
+     * {@code canAnswer} (errands): the page may answer the rider's questions that fit inside the held maximum.
+     * The text fields personalise the page; each is plain text, up to 40 characters.
+     *
+     * <pre>{@code new Tasks.TrackingLinkRequest().withOrderReference("#1042").withRecipientName("Chioma")}</pre>
+     */
+    public record TrackingLinkRequest(Integer stageIndex, Boolean canAnswer, String orderReference, String recipientName, String displayName) {
+        /** The whole task. */
+        public TrackingLinkRequest() {
+            this(null, null, null, null, null);
+        }
+
         public TrackingLinkRequest(Integer stageIndex) {
             this(stageIndex, null);
         }
+
+        public TrackingLinkRequest(Integer stageIndex, Boolean canAnswer) {
+            this(stageIndex, canAnswer, null, null, null);
+        }
+
+        /** Shown as "Order &lt;reference&gt;", e.g. "#1042". */
+        public TrackingLinkRequest withOrderReference(String value) {
+            return new TrackingLinkRequest(stageIndex, canAnswer, value, recipientName, displayName);
+        }
+
+        /** The customer's first name, for "Hi Chioma". Deleted when the link expires. */
+        public TrackingLinkRequest withRecipientName(String value) {
+            return new TrackingLinkRequest(stageIndex, canAnswer, orderReference, value, displayName);
+        }
+
+        /** The brand this order was sold under, when it isn't your tracking page name. */
+        public TrackingLinkRequest withDisplayName(String value) {
+            return new TrackingLinkRequest(stageIndex, canAnswer, orderReference, recipientName, value);
+        }
     }
 
-    public record TrackingLinkResponse(String url, String expiresAt, Integer stageIndex) {}
+    /** {@code orderReference}, {@code recipientName} and {@code displayName} are as sent, or null. */
+    public record TrackingLinkResponse(String url, String expiresAt, Integer stageIndex, String orderReference, String recipientName, String displayName) {
+        public TrackingLinkResponse(String url, String expiresAt, Integer stageIndex) {
+            this(url, expiresAt, stageIndex, null, null, null);
+        }
+    }
 
     public record CancelResponse(String message, String taskId, String status) {}
 
